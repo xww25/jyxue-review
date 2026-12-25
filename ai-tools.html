@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 复习工具 · 三个开源项目怎么用</title>
+<style>
+:root{
+  --page:#f7f4ee;
+  --card:#fdfbf7;
+  --raised:#efe9df;
+  --hair:rgba(31,27,22,.10);
+  --hair-strong:rgba(31,27,22,.18);
+  --ink:#1f1b16;
+  --ink2:#5e554a;
+  --muted:#7b7266;
+  --accent:#5e6ad2;
+  --accent-soft:rgba(94,106,210,.10);
+  --ff:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,monospace;
+  --r-card:12px;
+  --r-ctl:8px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{
+  margin:0;
+  background:var(--page);
+  color:var(--ink);
+  font-family:var(--ff);
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+a{color:inherit}
+code,pre{font-family:var(--mono)}
+.app{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr)}
+/* 侧栏 */
+.side{
+  position:sticky;top:0;align-self:start;height:100vh;overflow:auto;
+  padding:32px 20px 24px 24px;border-right:1px solid var(--hair);
+}
+.brand{font-size:17px;font-weight:700;line-height:1.4}
+.brand span{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
+.nav{margin-top:24px;display:flex;flex-direction:column;gap:2px}
+.nav a{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  padding:6px 8px;border-radius:var(--r-ctl);color:var(--ink2);
+  text-decoration:none;font-size:14px;line-height:1.5;
+}
+.nav a:hover{background:var(--raised);color:var(--ink)}
+.nav a.on{background:var(--accent-soft);color:var(--ink);font-weight:500}
+.nav a .c{font-family:var(--mono);font-size:12px;color:var(--muted);flex:none}
+.back{margin-top:20px;display:inline-block;font-size:13px;color:var(--ink2);text-decoration:none;
+  border-bottom:1px solid var(--hair-strong);padding-bottom:1px}
+.back:hover{color:var(--ink);border-color:var(--ink)}
+.side-foot{margin-top:20px;font-size:12px;color:var(--muted);line-height:1.6}
+/* 主区 */
+.main{padding:48px 40px 96px;min-width:0}
+.hero{max-width:780px;padding-bottom:28px;border-bottom:1px solid var(--hair)}
+.kicker{font-size:13px;color:var(--muted)}
+.hero h1{font-size:36px;font-weight:700;line-height:1.25;letter-spacing:-.01em;margin-top:8px}
+.lede{margin-top:12px;font-size:15px;color:var(--ink2);max-width:660px}
+.table-wrap{margin-top:28px;border:1px solid var(--hair);border-radius:var(--r-card);background:var(--card);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--hair);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:500;color:var(--muted);font-size:12px;background:var(--raised)}
+td b{font-weight:600}
+section.tool{
+  margin-top:36px;padding:24px 24px 22px;background:var(--card);
+  border:1px solid var(--hair);border-radius:var(--r-card);
+}
+.t-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.t-head h2{font-size:21px;font-weight:700;line-height:1.35}
+.t-badges{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.badge{
+  font-size:12px;line-height:1;padding:5px 8px;border-radius:999px;
+  border:1px solid var(--hair-strong);color:var(--ink2);background:var(--page);white-space:nowrap;
+}
+.t-one{margin-top:10px;font-size:15px;color:var(--ink2)}
+.t-body{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.t-body li{position:relative;padding-left:16px;font-size:14.5px;color:var(--ink)}
+.t-body li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--muted)}
+.t-body li b{font-weight:600}
+.cmd{
+  position:relative;margin-top:4px;padding:11px 46px 11px 14px;background:var(--page);
+  border:1px solid var(--hair);border-radius:var(--r-ctl);
+  font-size:13px;line-height:1.6;color:var(--ink);white-space:pre-wrap;word-break:break-all;
+}
+.copy{
+  position:absolute;top:7px;right:7px;height:24px;padding:0 8px;font-size:12px;
+  border:1px solid var(--hair-strong);border-radius:6px;background:var(--card);
+  color:var(--ink2);cursor:pointer;font-family:var(--ff);
+}
+.copy:hover{background:var(--raised);color:var(--ink)}
+.note{margin-top:14px;padding:12px 14px;border-radius:var(--r-ctl);background:var(--accent-soft);
+  font-size:13.5px;color:var(--ink2)}
+.note b{color:var(--ink);font-weight:600}
+.pick{margin-top:36px}
+.pick h2{font-size:21px;font-weight:700}
+.rows{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.row{
+  display:grid;grid-template-columns:180px 1fr;gap:14px;align-items:baseline;
+  padding:12px 14px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-ctl);font-size:14px;
+}
+.row b{font-weight:600}
+.row span{color:var(--ink2)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--hair);font-size:12.5px;color:var(--muted)}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--hair);padding:20px 20px 14px}
+  .nav{flex-direction:row;flex-wrap:wrap;margin-top:14px}
+  .main{padding:28px 20px 64px}
+  .hero h1{font-size:29px}
+  .row{grid-template-columns:1fr;gap:2px}
+  .t-badges{margin-left:0}
+}
+@media print{
+  .side,.copy{display:none}
+  body{background:#fff}
+  .app{display:block;max-width:none}
+  .main{padding:0}
+  section.tool{break-inside:avoid;border-color:#ccc}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">AI 复习工具<span>三个开源项目 · 用法与选型</span></div>
+    <nav class="nav" aria-label="页内导航">
+      <a href="#cmp">三个项目对照 <span class="c">01</span></a>
+      <a href="#coach">期末极速备考教练 <span class="c">02</span></a>
+      <a href="#sa">Skill-Anything <span class="c">03</span></a>
+      <a href="#rf">RecallForge <span class="c">04</span></a>
+      <a href="#pick">怎么选 <span class="c">05</span></a>
+    </nav>
+    <a class="back" href="index.html">← 回到《教育学原理》复习页</a>
+    <div class="side-foot">三个仓库的代码已克隆到本机 <code>_osp/</code>；页面为静态说明，可直接打印。</div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <p class="kicker">期末复习 · 开源 AI 工具</p>
+      <h1>三个让 AI 帮你复习的开源项目</h1>
+      <p class="lede">都由 GitHub 开源、中文可用：一个负责把题讲透，一个负责把资料变成复习包，一个负责把整门课的练习和模考留在本地。下面是它们各自干什么、装什么命令、适合什么情况。</p>
+    </header>
+
+    <div class="table-wrap" id="cmp">
+      <table>
+        <thead>
+          <tr><th>项目</th><th>定位</th><th>需要什么</th><th>产出</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Exam Cram Coach</b><br>universal-examprep-skill</td>
+            <td>把课件、作业、往年卷当题库，一道一道讲，出变形题、按给分点判分</td>
+            <td>一个支持 Skill 的编程 Agent（Claude Code / Codex / Cursor / Gemini CLI）；<b>不需要 API Key</b></td>
+            <td>对话里的讲解与批改，进度可跨会话续</td>
+          </tr>
+          <tr>
+            <td><b>Skill-Anything</b></td>
+            <td>把 PDF、网页、视频、文本一键变成学习包</td>
+            <td>Python 3 + 一个模型密钥（DeepSeek / OpenAI / 通义 / Kimi 等）</td>
+            <td>12 节指南、离线互动 HTML 站、Anki 卡组、<code>SKILL.md</code></td>
+          </tr>
+          <tr>
+            <td><b>RecallForge</b></td>
+            <td>装在课程文件夹里的复习技能：讲义带出处、练习、限时模考、错题导出</td>
+            <td>能读写本机文件的 Agent（Codex / DSH NEXT / WorkBuddy / 豆包工作）；<b>不需要另买 API</b></td>
+            <td>离线网页 <code>study_app.html</code>、试卷与答案、Anki 卡组、作答记录</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="tool" id="coach">
+      <div class="t-head">
+        <h2>一、期末极速备考教练 · Exam Cram Coach</h2>
+        <div class="t-badges">
+          <span class="badge">715 ★</span><span class="badge">MIT</span><span class="badge">最贴合国内期末</span>
+        </div>
+      </div>
+      <p class="t-one">不先总结成笔记，而是用课程自己的题来教：讲义里每个知识点挂在第一次用到它的那道题里讲，只讲一次。</p>
+      <div class="t-body">
+        <ul class="t-body">
+          <li><b>从初始公式写起</b>：每步注明出处（<code>文件 p.页码</code>），AI 补的标 🟡，资料里没有的标 ⚠️。</li>
+          <li><b>第一眼＋变形题</b>：推导前先两三句说答案大概长什么样；讲完出一道只改一个条件的变形题（如“求球内”→“求球外”）。</li>
+          <li><b>像阅卷老师一样判分</b>：选择、判断、填空由脚本判；解答题逐行对照得分步骤，记下丢分原因。</li>
+          <li><b>体量小</b>：约 14 个文件、160 KB，纯 Python 标准库离线跑，不启动别的程序，不要 API Key。</li>
+        </ul>
+        <div class="cmd">npx skills add ZeKaiNie/universal-examprep-skill
+pip install pypdfium2<button class="copy" type="button">复制</button></div>
+        <ul class="t-body">
+          <li>把课件、作业与答案、往年卷、公式表放进同一个文件夹；文件名用 <code>hw2.pdf</code>、<code>hw2_solutions.pdf</code>、<code>formula_sheet.pdf</code> 这种。</li>
+          <li>对 Agent 说：<b>「用 Exam Cram Coach 技能。我的资料在 D:\Courses\EM，12 月 7 日考试，从第 1 章开始讲。」</b></li>
+          <li>之后直接说「继续」「出道变形题」「考考我」「这是我的答案」「做小抄」；每次回复末尾带一行进度，换会话也能接着讲。</li>
+        </ul>
+        <div class="note"><b>适合</b>：有往年卷和作业题的课，尤其是老师爱改一个条件再考的理科、教育学分计算/辨析类课程。仓库里另附 v4.3 完整版（<code>full/</code>），多一套可打印讲义。</div>
+      </div>
+    </section>
+
+    <section class="tool" id="sa">
+      <div class="t-head">
+        <h2>二、Skill-Anything</h2>
+        <div class="t-badges">
+          <span class="badge">359 ★</span><span class="badge">Python · pip</span><span class="badge">输出离线 HTML</span>
+        </div>
+      </div>
+      <p class="t-one">一条命令把 PDF、网页、视频、仓库或纯文本变成学习包：12 节复习指南、离线互动 HTML 学习站、Anki 卡组和测验。</p>
+      <div class="t-body">
+        <ul class="t-body">
+          <li><b>中文与 DeepSeek 原生支持</b>：<code>--lang zh</code> 输出中文包；自动识别 <code>DEEPSEEK_API_KEY</code>、<code>DASHSCOPE_API_KEY</code>、<code>MOONSHOT_API_KEY</code>、<code>OPENROUTER_API_KEY</code>。</li>
+          <li><b>离线 HTML 学习站</b>：单文件、不依赖外网脚本，含可点的概念图、自动判分的选择/判断/情景题、翻卡、搜索、深色模式。</li>
+          <li><b>可溯源</b>：每个测验、闪卡、练习都对照原文逐字引用；<code>sa audit</code> 可核对引用是否忠实原文，防止 AI 编造。</li>
+        </ul>
+        <div class="cmd">pip install "skill-anything[all]"
+set DEEPSEEK_API_KEY=sk-你的密钥
+sa doctor --ping
+sa auto 讲义.pdf --format all --lang zh<button class="copy" type="button">复制</button></div>
+        <ul class="t-body">
+          <li><code>--format all</code> 一次出齐：复习指南、结构化 YAML、离线 HTML 站、Anki TSV、<code>SKILL.md</code>。</li>
+          <li>已有 YAML 想单独导出：<code>sa export output/xxx.yaml --format web</code> 或 <code>--format anki</code>；再 <code>sa share</code> 打包成可发送的 ZIP。</li>
+        </ul>
+        <div class="note"><b>本机现状</b>：已装在独立虚拟环境 <code>_osp/venv_sa</code>（系统 Python 未动）；环境里的 <code>DEEPSEEK_API_KEY</code> 已失效，接口报 invalid，所以还没真正跑出学习包——换一个有效密钥即可直接生成。</div>
+      </div>
+    </section>
+
+    <section class="tool" id="rf">
+      <div class="t-head">
+        <h2>三、RecallForge</h2>
+        <div class="t-badges">
+          <span class="badge">66 ★</span><span class="badge">AGPL v3</span><span class="badge">带错题与模考</span>
+        </div>
+      </div>
+      <p class="t-one">装在课程文件夹里的复习技能（源自 TermFinale，技能名 <code>termfinale</code>，命令 <code>tf</code>）：读讲义查出处、做练习看推导、限时模考、导出记录留到明天继续。</p>
+      <div class="t-body">
+        <ul class="t-body">
+          <li><b>本地资料索引</b>：讲义带来源标记，随时回原文核对；支持的题型可用本机工具独立复算。</li>
+          <li><b>离线网页</b>：导出的 <code>study_app.html</code> 不联网也能打开，含专项练习、限时模考、错题与导出页。</li>
+          <li><b>跨天接着学</b>：导出并导入作答记录后可依据错题调整计划；支持 Codex、Antigravity、DSH NEXT、WorkBuddy、豆包工作。</li>
+        </ul>
+        <div class="cmd"># 把这句话发给能执行本机命令的 Agent
+帮我安装或更新 https://github.com/Shuai-Lin2006/RecallForge 这个复习插件
+
+# 或 Windows PowerShell 一条命令
+irm https://raw.githubusercontent.com/Shuai-Lin2006/RecallForge/main/install-global.ps1 -TimeoutSec 30 | iex<button class="copy" type="button">复制</button></div>
+        <ul class="t-body">
+          <li>装好后选 <code>termfinale</code>，把资料或已有课程目录发过去；也可以先不说资料，按菜单 01–08 选功能。</li>
+          <li>想先看效果：下载仓库 Release 里的示例包，解压后直接打开 <code>daoshu/study_app.html</code>，不装 Python 也能试。</li>
+        </ul>
+        <div class="note"><b>注意</b>：仓库协议为 AGPL v3；课程目录中的技能描述可能触发宿主自动调用，建议一门课用一个独立文件夹。</div>
+      </div>
+    </section>
+
+    <section class="pick" id="pick">
+      <h2>怎么选</h2>
+      <div class="rows">
+        <div class="row"><b>只想期末把题弄懂、马上开讲</b><span>装 Exam Cram Coach，把课件作业丢进一个文件夹，直接开始问。</span></div>
+        <div class="row"><b>想要一份能离线刷的复习站和 Anki 卡</b><span>用 Skill-Anything，备好一个有效模型密钥，跑 <code>sa auto 笔记.pdf --format all --lang zh</code>。</span></div>
+        <div class="row"><b>想把整门课的错题、模考、记录都留下来</b><span>用 RecallForge，装在课程文件夹里，按 01–08 菜单逐项做。</span></div>
+        <div class="row"><b>没有 API 密钥 / 不想花钱</b><span>Exam Cram Coach 和 RecallForge 都只用你现有 Agent 的额度；Skill-Anything 需要模型密钥。</span></div>
+      </div>
+    </section>
+
+    <footer>三个项目的原始仓库：ZeKaiNie/universal-examprep-skill · SYuan03/Skill-Anything · Shuai-Lin2006/RecallForge。信息按各仓库 README 整理（2026-12-24）。</footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var box = btn.parentElement;
+    var text = box.cloneNode(true);
+    text.querySelectorAll('.copy').forEach(function(b){ b.remove(); });
+    var val = text.textContent.trim();
+    function done(ok){ btn.textContent = ok ? '已复制' : '复制失败'; setTimeout(function(){ btn.textContent = '复制'; }, 1400); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(function(){ done(true); }, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = val; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta); done(ok);
+    }
+  });
+});
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  function mark(){
+    var y = window.scrollY + 120, cur = links[0];
+    links.forEach(function(a){
+      var el = document.getElementById(a.getAttribute('href').slice(1));
+      if (el && el.offsetTop <= y) cur = a;
+    });
+    links.forEach(function(a){ a.classList.toggle('on', a === cur); });
+  }
+  window.addEventListener('scroll', mark, {passive:true}); mark();
+})();
+</script>
+</body>
+</html>
